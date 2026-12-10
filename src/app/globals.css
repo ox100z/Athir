@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --athar-umber: #231F20;
+  --athar-sand: #FAF8F5;
+  --athar-crimson: #A32B38;
+  --athar-ochre: #C89D54;
+  --athar-sage: #8DAD73;
+}
+
+body {
+  background-color: #161314;
+  color: #FAF8F5;
+}
