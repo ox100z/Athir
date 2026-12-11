@@ -10,7 +10,34 @@
   --athar-sage: #8DAD73;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   background-color: #161314;
   color: #FAF8F5;
+}
+
+@keyframes athar-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(50%);
+  }
+}
+
+.athar-marquee-track {
+  animation: athar-marquee 28s linear infinite;
+}
+
+.athar-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .athar-marquee-track {
+    animation: none;
+  }
 }

@@ -7,10 +7,138 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  nameAr       String    @map("name_ar")
+  passwordHash String    @map("password_hash")
+  role         UserRole  @default(RESEARCHER)
+  isActive     Boolean   @default(true) @map("is_active")
+  sessions     Session[]
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Session {
+  id        String   @id @default(uuid()) @db.Uuid
+  tokenHash String   @unique @map("token_hash")
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([tokenHash, expiresAt])
+  @@map("sessions")
+}
+
+model HeritageSite {
+  id        String          @id @default(uuid()) @db.Uuid
+  code      String          @unique
+  nameAr    String          @map("name_ar")
+  nameEn    String?         @map("name_en")
+  region    String
+  latitude  Float
+  longitude Float
+  assets    HeritageAsset[]
+  sensors   IoTSensor[]
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  @@map("heritage_sites")
+}
+
+model HeritageAsset {
+  id                 String          @id @default(uuid()) @db.Uuid
+  registryNumber     String          @unique @map("registry_number")
+  titleAr            String          @map("title_ar")
+  descriptionAr      String?         @map("description_ar")
+  era                String
+  category           AssetCategory
+  riskLevel          RiskLevel       @default(LOW) @map("risk_level")
+  model3dUrl         String?         @map("model_3d_url")
+  pointCloudUrl      String?         @map("point_cloud_url")
+  digitalFingerprint String          @unique @map("digital_fingerprint")
+  siteId             String          @map("site_id") @db.Uuid
+  site               HeritageSite    @relation(fields: [siteId], references: [id])
+  alerts             SecurityAlert[]
+  createdAt          DateTime        @default(now()) @map("created_at")
+  updatedAt          DateTime        @updatedAt @map("updated_at")
+
+  @@map("heritage_assets")
+}
+
+model IoTSensor {
+  id              String             @id @default(uuid()) @db.Uuid
+  hardwareId      String             @unique @map("hardware_id")
+  type            SensorType
+  isActive        Boolean            @default(true) @map("is_active")
+  batteryLevel    Int                @default(100) @map("battery_level")
+  minThreshold    Float?             @map("min_threshold")
+  maxThreshold    Float?             @map("max_threshold")
+  siteId          String             @map("site_id") @db.Uuid
+  site            HeritageSite       @relation(fields: [siteId], references: [id])
+  readings        TelemetryReading[]
+  alerts          SecurityAlert[]
+  lastHeartbeatAt DateTime           @default(now()) @map("last_heartbeat_at")
+
+  @@map("iot_sensors")
+}
+
+model TelemetryReading {
+  id         String    @id @default(uuid()) @db.Uuid
+  sensorId   String    @map("sensor_id") @db.Uuid
+  sensor     IoTSensor @relation(fields: [sensorId], references: [id])
+  metricName String    @map("metric_name")
+  value      Float
+  unit       String
+  recordedAt DateTime  @default(now()) @map("recorded_at")
+
+  @@index([sensorId, recordedAt])
+  @@map("telemetry_readings")
+}
+
+model SecurityAlert {
+  id             String         @id @default(uuid()) @db.Uuid
+  titleAr        String         @map("title_ar")
+  detailsAr      String         @map("details_ar")
+  severity       RiskLevel
+  status         AlertStatus    @default(OPEN)
+  siteId         String         @map("site_id") @db.Uuid
+  assetId        String?        @map("asset_id") @db.Uuid
+  asset          HeritageAsset? @relation(fields: [assetId], references: [id])
+  sensorId       String?        @map("sensor_id") @db.Uuid
+  sensor         IoTSensor?     @relation(fields: [sensorId], references: [id])
+  resolvedBy     String?        @map("resolved_by")
+  resolutionNote String?        @map("resolution_note")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  resolvedAt     DateTime?      @map("resolved_at")
+
+  @@map("security_alerts")
+}
+
+model AuditLedger {
+  id           String   @id @default(uuid()) @db.Uuid
+  sequence     Int      @unique @default(autoincrement())
+  action       String
+  entityType   String   @map("entity_type")
+  entityId     String   @map("entity_id")
+  actorId      String   @map("actor_id")
+  payloadHash  String   @map("payload_hash")
+  previousHash String   @map("previous_hash")
+  currentHash  String   @unique @map("current_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@map("audit_ledger")
+}
+
 enum UserRole {
   RESEARCHER
   SECURITY_SUPERVISOR
   SYSTEM_ADMIN
+
+  @@map("user_role")
 }
 
 enum AssetCategory {
@@ -18,6 +146,8 @@ enum AssetCategory {
   INSCRIPTION
   ARTIFACT
   SITE_ZONE
+
+  @@map("asset_category")
 }
 
 enum RiskLevel {
@@ -25,6 +155,8 @@ enum RiskLevel {
   MEDIUM
   HIGH
   CRITICAL
+
+  @@map("risk_level")
 }
 
 enum AlertStatus {
@@ -32,6 +164,8 @@ enum AlertStatus {
   INVESTIGATING
   RESOLVED
   FALSE_POSITIVE
+
+  @@map("alert_status")
 }
 
 enum SensorType {
@@ -39,116 +173,6 @@ enum SensorType {
   VIBRATION_SEISMIC
   MOTION_PERIMETER
   AIR_QUALITY
-}
 
-model User {
-  id           String    @id @default(uuid())
-  email        String    @unique
-  nameAr       String
-  passwordHash String
-  role         UserRole  @default(RESEARCHER)
-  isActive     Boolean   @default(true)
-  sessions     Session[]
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-}
-
-model Session {
-  id        String   @id @default(uuid())
-  tokenHash String   @unique
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-
-  @@index([tokenHash, expiresAt])
-}
-
-model HeritageSite {
-  id        String          @id @default(uuid())
-  code      String          @unique
-  nameAr    String
-  nameEn    String?
-  region    String
-  latitude  Float
-  longitude Float
-  assets    HeritageAsset[]
-  sensors   IoTSensor[]
-  createdAt DateTime        @default(now())
-  updatedAt DateTime        @updatedAt
-}
-
-model HeritageAsset {
-  id                 String          @id @default(uuid())
-  registryNumber     String          @unique
-  titleAr            String
-  descriptionAr      String?
-  era                String
-  category           AssetCategory
-  riskLevel          RiskLevel       @default(LOW)
-  model3dUrl         String?
-  pointCloudUrl      String?
-  digitalFingerprint String          @unique
-  siteId             String
-  site               HeritageSite    @relation(fields: [siteId], references: [id])
-  alerts             SecurityAlert[]
-  createdAt          DateTime        @default(now())
-  updatedAt          DateTime        @updatedAt
-}
-
-model IoTSensor {
-  id              String             @id @default(uuid())
-  hardwareId      String             @unique
-  type            SensorType
-  isActive        Boolean            @default(true)
-  batteryLevel    Int                @default(100)
-  minThreshold    Float?
-  maxThreshold    Float?
-  siteId          String
-  site            HeritageSite       @relation(fields: [siteId], references: [id])
-  readings        TelemetryReading[]
-  alerts          SecurityAlert[]
-  lastHeartbeatAt DateTime           @default(now())
-}
-
-model TelemetryReading {
-  id         String    @id @default(uuid())
-  sensorId   String
-  sensor     IoTSensor @relation(fields: [sensorId], references: [id])
-  metricName String
-  value      Float
-  unit       String
-  recordedAt DateTime  @default(now())
-
-  @@index([sensorId, recordedAt])
-}
-
-model SecurityAlert {
-  id             String         @id @default(uuid())
-  titleAr        String
-  detailsAr      String
-  severity       RiskLevel
-  status         AlertStatus    @default(OPEN)
-  siteId         String
-  assetId        String?
-  asset          HeritageAsset? @relation(fields: [assetId], references: [id])
-  sensorId       String?
-  sensor         IoTSensor?     @relation(fields: [sensorId], references: [id])
-  resolvedBy     String?
-  resolutionNote String?
-  createdAt      DateTime       @default(now())
-  resolvedAt     DateTime?
-}
-
-model AuditLedger {
-  id           String   @id @default(uuid())
-  sequence     Int      @unique @default(autoincrement())
-  action       String
-  entityType   String
-  entityId     String
-  actorId      String
-  payloadHash  String
-  previousHash String
-  currentHash  String   @unique
-  createdAt    DateTime @default(now())
+  @@map("sensor_type")
 }
