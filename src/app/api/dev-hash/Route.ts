@@ -1,9 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
-import crypto from 'crypto';
+import { NextResponse } from 'next/server';
 
-export async function GET(req: NextRequest) {
-  const pass = req.nextUrl.searchParams.get('pass') || 'Admin@2026!';
-  const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(pass, salt, 64).toString('hex');
-  return NextResponse.json({ pass, passwordHash: `${salt}:${derived}` });
+export function GET() {
+  return NextResponse.json({ success: false, error: 'غير متاح' }, { status: 404 });
 }

@@ -33,7 +33,7 @@ export async function POST(req: NextRequest) {
 
     return res;
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'خطأ داخلي في الخادم';
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    console.error('Login failed:', error);
+    return NextResponse.json({ success: false, error: 'تعذر إتمام تسجيل الدخول حالياً' }, { status: 500 });
   }
 }

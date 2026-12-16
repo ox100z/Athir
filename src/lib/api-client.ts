@@ -118,3 +118,31 @@ export const heritageApi = {
     return json;
   },
 };
+
+export interface CreateSurveyInput {
+  assetId: string;
+  notes: string;
+  latitude?: number;
+  longitude?: number;
+}
+
+export const surveyApi = {
+  async list() {
+    const res = await fetch('/api/surveys', { cache: 'no-store', credentials: 'include' });
+    const json = await res.json();
+    if (!res.ok || !json.success) throw new Error(json.error || 'فشل جلب المسوح');
+    return json.data;
+  },
+  async create(input: CreateSurveyInput) {
+    const res = await fetch('/api/surveys', { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(input) });
+    const json = await res.json();
+    if (!res.ok || !json.success) throw new Error(json.error || 'فشل حفظ المسح');
+    return json.data;
+  },
+  async transition(id: string, status: string, reviewNote?: string) {
+    const res = await fetch(`/api/surveys/${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ status, reviewNote }) });
+    const json = await res.json();
+    if (!res.ok || !json.success) throw new Error(json.error || 'فشل تحديث حالة المسح');
+    return json.data;
+  },
+};

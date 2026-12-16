@@ -40,13 +40,20 @@ async function seedAuditEntry(
 }
 
 async function main() {
+  const adminPassword = process.env.ATHIR_ADMIN_PASSWORD;
+  const supervisorPassword = process.env.ATHIR_SUPERVISOR_PASSWORD;
+  const researcherPassword = process.env.ATHIR_RESEARCHER_PASSWORD;
+  if (!adminPassword || !supervisorPassword || !researcherPassword) {
+    throw new Error('Set ATHIR_ADMIN_PASSWORD, ATHIR_SUPERVISOR_PASSWORD, and ATHIR_RESEARCHER_PASSWORD before seeding.');
+  }
+
   const adminUser = await prisma.user.upsert({
     where: { email: 'admin@turath-guard.sa' },
     update: {},
     create: {
       email: 'admin@turath-guard.sa',
       nameAr: 'مسؤول النظام',
-      passwordHash: hashPassword('Admin@2026!'),
+      passwordHash: hashPassword(adminPassword),
       role: UserRole.SYSTEM_ADMIN,
       isActive: true,
     },
@@ -58,7 +65,7 @@ async function main() {
     create: {
       email: 'supervisor@turath-guard.sa',
       nameAr: 'مشرف أمني',
-      passwordHash: hashPassword('Supervisor@2026!'),
+      passwordHash: hashPassword(supervisorPassword),
       role: UserRole.SECURITY_SUPERVISOR,
       isActive: true,
     },
@@ -70,7 +77,7 @@ async function main() {
     create: {
       email: 'researcher@turath-guard.sa',
       nameAr: 'باحث أثري',
-      passwordHash: hashPassword('Researcher@2026!'),
+      passwordHash: hashPassword(researcherPassword),
       role: UserRole.RESEARCHER,
       isActive: true,
     },

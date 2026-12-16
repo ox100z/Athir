@@ -4,8 +4,8 @@ import React, { useState } from 'react';
 import { heritageApi } from '@/lib/api-client';
 
 export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
-  const [email, setEmail] = useState('admin@turath-guard.sa');
-  const [password, setPassword] = useState('Admin@2026!');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -71,12 +71,7 @@ export function LoginForm({ onSuccess }: { onSuccess: () => void }) {
         </button>
       </form>
 
-      <div className="mt-4 rounded-xl border border-[#3A3234] bg-[#161314]/70 p-3 text-xs text-[#B8AFA3]">
-        <p className="font-semibold text-[#FAF8F5]">حسابات الاختبار الجاهزة:</p>
-        <p className="mt-1">مسؤول النظام: admin@turath-guard.sa / Admin@2026!</p>
-        <p>مشرف أمني: supervisor@turath-guard.sa / Supervisor@2026!</p>
-        <p>باحث أثري: researcher@turath-guard.sa / Researcher@2026!</p>
-      </div>
+      <p className="mt-4 text-center text-[11px] text-[#B8AFA3]">استخدم بيانات الحساب التي يزودك بها مسؤول النظام.</p>
     </div>
   );
 }

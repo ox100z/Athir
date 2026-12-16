@@ -8,6 +8,7 @@ import { heritageApi } from '@/lib/api-client';
 import { AssetsPanel } from '@/components/heritage/AssetsPanel';
 import { AuditVerifierPanel } from '@/components/heritage/AuditVerifierPanel';
 import { TelemetryAndAlertsPanel } from '@/components/heritage/TelemetryAndAlertsPanel';
+import { FieldSurveysPanel } from '@/components/heritage/FieldSurveysPanel';
 import { UserRole, hasPermission } from '@/lib/rbac';
 
 interface SessionUser {
@@ -22,6 +23,8 @@ interface SiteRecord {
   nameAr: string;
   code: string;
 }
+
+interface AssetRecord { id: string; titleAr: string; registryNumber: string }
 
 interface AlertRecord {
   id: string;
@@ -38,9 +41,10 @@ export default function HomePage() {
 
   const [sites, setSites] = useState<SiteRecord[]>([]);
   const [alerts, setAlerts] = useState<AlertRecord[]>([]);
+  const [assets, setAssets] = useState<AssetRecord[]>([]);
 
   const [email, setEmail] = useState('admin@turath-guard.sa');
-  const [password, setPassword] = useState('Admin@2026!');
+  const [password, setPassword] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -65,12 +69,14 @@ export default function HomePage() {
 
   const loadPortalData = async () => {
     try {
-      const [sitesData, alertsData] = await Promise.all([
+      const [sitesData, alertsData, assetsData] = await Promise.all([
         heritageApi.listSites(),
         heritageApi.listAlerts(),
+        heritageApi.listAssets(),
       ]);
       setSites(Array.isArray(sitesData) ? sitesData : []);
       setAlerts(Array.isArray(alertsData) ? alertsData : []);
+      setAssets(Array.isArray(assetsData) ? assetsData : []);
     } catch {
       setSites([]);
       setAlerts([]);
@@ -174,6 +180,7 @@ export default function HomePage() {
               </div>
               <AssetsPanel role={role} sites={sites} onMutated={loadPortalData} />
               <TelemetryAndAlertsPanel role={role} alerts={alerts} onRefresh={loadPortalData} />
+              <FieldSurveysPanel role={role} assets={assets} />
               <AuditVerifierPanel />
             </>
           ) : (
@@ -222,9 +229,7 @@ export default function HomePage() {
                 {submitting ? 'جاري الدخول...' : 'دخول إلى المنصة'}
               </button>
 
-              <p className="text-center text-[11px] text-[#B8AFA3]">
-                حسابات الاختبار: admin@turath-guard.sa / Admin@2026!
-              </p>
+              <p className="text-center text-[11px] text-[#B8AFA3]">استخدم بيانات الحساب التي سلّمها لك مسؤول النظام.</p>
             </form>
           )}
         </div>

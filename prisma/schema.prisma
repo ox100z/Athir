@@ -43,6 +43,7 @@ model HeritageSite {
   longitude Float
   assets    HeritageAsset[]
   sensors   IoTSensor[]
+  alerts    SecurityAlert[]
   createdAt DateTime        @default(now()) @map("created_at")
   updatedAt DateTime        @updatedAt @map("updated_at")
 
@@ -63,6 +64,7 @@ model HeritageAsset {
   siteId             String          @map("site_id") @db.Uuid
   site               HeritageSite    @relation(fields: [siteId], references: [id])
   alerts             SecurityAlert[]
+  surveys            FieldSurvey[]
   createdAt          DateTime        @default(now()) @map("created_at")
   updatedAt          DateTime        @updatedAt @map("updated_at")
 
@@ -106,6 +108,7 @@ model SecurityAlert {
   severity       RiskLevel
   status         AlertStatus    @default(OPEN)
   siteId         String         @map("site_id") @db.Uuid
+  site           HeritageSite   @relation(fields: [siteId], references: [id])
   assetId        String?        @map("asset_id") @db.Uuid
   asset          HeritageAsset? @relation(fields: [assetId], references: [id])
   sensorId       String?        @map("sensor_id") @db.Uuid
@@ -116,6 +119,27 @@ model SecurityAlert {
   resolvedAt     DateTime?      @map("resolved_at")
 
   @@map("security_alerts")
+}
+
+model FieldSurvey {
+  id          String       @id @default(uuid()) @db.Uuid
+  assetId     String       @map("asset_id") @db.Uuid
+  asset       HeritageAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  submittedBy String       @map("submitted_by") @db.Uuid
+  status      SurveyStatus @default(DRAFT)
+  notes       String?
+  latitude   Float?
+  longitude  Float?
+  photos     Json?
+  reviewNote String?       @map("review_note")
+  reviewedBy String?       @map("reviewed_by") @db.Uuid
+  reviewedAt DateTime?     @map("reviewed_at")
+  createdAt  DateTime      @default(now()) @map("created_at")
+  updatedAt  DateTime      @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([submittedBy])
+  @@map("field_surveys")
 }
 
 model AuditLedger {
@@ -175,4 +199,14 @@ enum SensorType {
   AIR_QUALITY
 
   @@map("sensor_type")
+}
+
+enum SurveyStatus {
+  DRAFT
+  IN_REVIEW
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+
+  @@map("survey_status")
 }

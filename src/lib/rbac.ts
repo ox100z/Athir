@@ -11,12 +11,15 @@ export type Permission =
   | 'assets:create'
   | 'telemetry:write'
   | 'alerts:update'
-  | 'audit:verify';
+  | 'audit:verify'
+  | 'surveys:read'
+  | 'surveys:create'
+  | 'surveys:review';
 
 const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
-  RESEARCHER: ['assets:read', 'audit:verify'],
-  SECURITY_SUPERVISOR: ['assets:read', 'telemetry:write', 'alerts:update', 'audit:verify'],
-  SYSTEM_ADMIN: ['assets:read', 'assets:create', 'telemetry:write', 'alerts:update', 'audit:verify'],
+  RESEARCHER: ['assets:read', 'audit:verify', 'surveys:read', 'surveys:create'],
+  SECURITY_SUPERVISOR: ['assets:read', 'telemetry:write', 'alerts:update', 'audit:verify', 'surveys:read', 'surveys:review'],
+  SYSTEM_ADMIN: ['assets:read', 'assets:create', 'telemetry:write', 'alerts:update', 'audit:verify', 'surveys:read', 'surveys:create', 'surveys:review'],
 };
 
 export function hasPermission(role: UserRole, permission: Permission): boolean {
