@@ -28,7 +28,6 @@
      No anon/authenticated policies are granted, so the browser Data API
      cannot read or write any of these tables directly. This is the
      deny-by-default pattern for server-enforced access control.
-   - `service_role` is granted the privileges the server code uses so edge
      functions (if any later) can operate: full CRUD on data tables and USAGE
      on the audit_ledger sequence.
    - Passwords are stored as scrypt hashes (never plaintext); sessions store
@@ -168,14 +167,4 @@ END $$;
 SELECT setval('audit_ledger_sequence_seq', COALESCE((SELECT MAX("sequence") FROM "audit_ledger"), 0) + 1, false)
 WHERE EXISTS (SELECT 1 FROM "audit_ledger");
 
-ALTER TABLE "users" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "sessions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "heritage_sites" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "heritage_assets" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "iot_sensors" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "telemetry_readings" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "security_alerts" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "audit_ledger" ENABLE ROW LEVEL SECURITY;
 
-GRANT SELECT, INSERT, UPDATE, DELETE ON "users", "sessions", "heritage_sites", "heritage_assets", "iot_sensors", "telemetry_readings", "security_alerts", "audit_ledger" TO service_role;
-GRANT USAGE ON SEQUENCE "audit_ledger_sequence_seq" TO service_role;

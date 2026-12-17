@@ -4,6 +4,10 @@
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 DO $$ BEGIN
+  CREATE TYPE "user_role" AS ENUM ('RESEARCHER', 'SECURITY_SUPERVISOR', 'SYSTEM_ADMIN');
+EXCEPTION WHEN duplicate_object THEN NULL; END $$;
+
+DO $$ BEGIN
   CREATE TYPE "survey_status" AS ENUM ('DRAFT', 'IN_REVIEW', 'CHANGES_REQUESTED', 'APPROVED', 'REJECTED');
 EXCEPTION WHEN duplicate_object THEN NULL; END $$;
 
@@ -49,7 +53,3 @@ ALTER TABLE "heritage_sites" ADD COLUMN IF NOT EXISTS "created_at" timestamptz N
 ALTER TABLE "heritage_sites" ADD COLUMN IF NOT EXISTS "updated_at" timestamptz NOT NULL DEFAULT now();
 ALTER TABLE "security_alerts" ADD COLUMN IF NOT EXISTS "site_id" uuid;
 
-ALTER TABLE "users" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "sessions" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "field_surveys" ENABLE ROW LEVEL SECURITY;
-GRANT SELECT, INSERT, UPDATE, DELETE ON "users", "sessions", "field_surveys" TO service_role;
