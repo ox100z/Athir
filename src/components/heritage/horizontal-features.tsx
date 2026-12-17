@@ -66,7 +66,7 @@ export function HorizontalFeaturesSection() {
       className="relative h-[420vh] bg-[#F5F2EC]"
       dir="rtl"
     >
-      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
+      <div className={`sticky top-0 flex h-screen flex-col justify-center ${reduce ? 'overflow-x-auto' : 'overflow-hidden'}`}>
         <div className="mx-auto w-full max-w-7xl px-6 pt-20 sm:px-10">
           <p className="font-mono text-xs font-bold tracking-widest text-[#9A702B]">
             THE ATHAR SYSTEM
@@ -78,12 +78,13 @@ export function HorizontalFeaturesSection() {
 
         <motion.div
           style={reduce ? { x: 0 } : { x: trackX }}
-          className="mt-10 flex gap-6 px-6 sm:px-10"
+          aria-label="منظومات منصة أثَرْ"
+          className="mt-10 flex min-w-max gap-6 px-6 sm:px-10"
         >
           {FEATURES.map((feature) => (
             <article
               key={feature.number}
-              className="group relative flex h-[54vh] w-[82vw] max-w-[420px] shrink-0 flex-col overflow-hidden rounded-3xl bg-[#231F20] shadow-xl transition-transform duration-500 hover:-translate-y-2 sm:h-[56vh] sm:w-[46vw]"
+              className="group relative flex h-[54vh] w-[82vw] max-w-[420px] shrink-0 snap-start flex-col overflow-hidden rounded-3xl bg-[#231F20] shadow-xl transition-transform duration-500 hover:-translate-y-2 sm:h-[56vh] sm:w-[46vw]"
             >
               <div className="relative h-1/2 overflow-hidden">
                 <img
