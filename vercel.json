@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "npx prisma db execute --file prisma/migrations/00000000000000_init_athar_schema/migration.sql && npx prisma db execute --file prisma/migrations/20261217010000_repair_and_field_surveys/migration.sql && npm run build",
+  "buildCommand": "npx prisma db execute --schema prisma/schema.prisma --file prisma/migrations/00000000000000_init_athar_schema/migration.sql && npx prisma db execute --schema prisma/schema.prisma --file prisma/migrations/20261217010000_repair_and_field_surveys/migration.sql && npm run build",
   "installCommand": "npm install"
 }
