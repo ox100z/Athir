@@ -81,7 +81,7 @@ export async function getAuthenticatedActor(req?: NextRequest): Promise<ActorCon
 
 export async function requirePermission(
   req: NextRequest,
-  permission: Permission
+  permission: Permission | string
 ): Promise<{ actor?: ActorContext; errorResponse?: Response }> {
   const actor = await getAuthenticatedActor(req);
   if (!actor) {

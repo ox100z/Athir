@@ -127,7 +127,7 @@ describe('ATHAR RBAC & Audit Chain Integration', () => {
   });
 
   it('verifies a valid SHA-256 hash chain and detects tampering with 409', async () => {
-    const token = mockSessionForRole('RESEARCHER');
+    const token = mockSessionForRole('SECURITY_SUPERVISOR');
     const seq = 1;
     const action = 'ASSET_REGISTERED';
     const entityType = 'HeritageAsset';
